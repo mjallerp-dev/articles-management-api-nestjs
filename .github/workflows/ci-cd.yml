@@ -89,11 +89,11 @@ jobs:
     steps:
       - name: Trigger the Render deploy
         env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_DEPLOY_HOOK_NESTJS_URL: ${{ secrets.RENDER_DEPLOY_HOOK_NESTJS_URL }}
         run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "::error::The secret RENDER_DEPLOY_HOOK_URL is missing (Settings > Secrets and variables > Actions)."
+          if [ -z "$RENDER_DEPLOY_HOOK_NESTJS_URL" ]; then
+            echo "::error::The secret RENDER_DEPLOY_HOOK_NESTJS_URL is missing (Settings > Secrets and variables > Actions)."
             exit 1
           fi
-          curl --fail --silent --show-error --max-time 30 -X POST "$RENDER_DEPLOY_HOOK_URL" > /dev/null
+          curl --fail --silent --show-error --max-time 30 -X POST "$RENDER_DEPLOY_HOOK_NESTJS_URL" > /dev/null
           echo "Render deploy requested for commit ${GITHUB_SHA::7}."
