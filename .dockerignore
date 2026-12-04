@@ -1,0 +1,17 @@
+.git
+.github
+.idea
+.vscode
+node_modules
+dist
+coverage
+test
+*.tsbuildinfo
+*.log
+.env
+.env.*
+Dockerfile
+.dockerignore
+compose.yaml
+README.md
+render.yaml
