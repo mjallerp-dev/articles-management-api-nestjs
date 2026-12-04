@@ -1,35 +1,43 @@
+import {plainToInstance} from "class-transformer";
 import {UserRestMapper} from "../../../../../../src/infrastructure/entrypoint/rest/v1/mapper/user-rest.mapper";
+import {CreateUserRestRequest} from "../../../../../../src/infrastructure/entrypoint/rest/v1/dto/request/create-user-rest.request";
 import {UpdateUserRestRequest} from "../../../../../../src/infrastructure/entrypoint/rest/v1/dto/request/update-user-rest.request";
-import {UserModel} from "../../../../../../src/domain/model/user.model";
-import {UserId} from "../../../../../../src/domain/value-object/user-id";
-import {UserName} from "../../../../../../src/domain/value-object/user-name";
-import {UserEmail} from "../../../../../../src/domain/value-object/user-email";
-import {UserPassword} from "../../../../../../src/domain/value-object/user-password";
-import {UserRole} from "../../../../../../src/domain/enum/user-role.enum";
+import {LoginRestRequest} from "../../../../../../src/infrastructure/entrypoint/rest/v1/dto/request/login-rest.request";
+import {UserFixture} from "../../../../../fixtures/user.fixture";
 
 describe("UserRestMapper", () => {
 
-    const user = UserModel.create(
-        new UserId("1"),
-        new UserName("Ana"),
-        new UserEmail("ana@x.co"),
-        UserPassword.fromHash("$2b$12$secret-hash"),
-        UserRole.MEMBER
-    );
+    it("should map the model to the response without the password", () => {
+        const response = UserRestMapper.toResponse(UserFixture.aUser());
 
-    it("convierte el modelo en respuesta sin incluir la contraseña", () => {
-        const response = UserRestMapper.toResponse(user);
-
-        expect(response).toEqual({id: "1", name: "Ana", email: "ana@x.co", role: "MEMBER", status: "PENDING"});
-        expect(JSON.stringify(response)).not.toContain("secret-hash");
+        expect(response).toEqual({id: UserFixture.ID, name: UserFixture.NAME, email: UserFixture.EMAIL, role: "MEMBER", status: "PENDING"});
+        expect(JSON.stringify(response)).not.toContain(UserFixture.PASSWORD_HASH);
+        expect(UserRestMapper.toResponseList([UserFixture.aUser()])).toHaveLength(1);
     });
 
-    it("usa null como contraseña cuando la actualización no la incluye", () => {
-        const request = Object.assign(new UpdateUserRestRequest(), {name: "Ana", email: "ana@x.co", role: "MEMBER", status: "ACTIVE"});
+    it("should map the create request to the command", () => {
+        const body = {id: "user-1", name: "Ana Torres", email: "ana@example.com", password: "Secret123", role: "MEMBER"};
 
-        const command = UserRestMapper.toUpdateCommand("1", request);
+        expect(UserRestMapper.toCreateCommand(plainToInstance(CreateUserRestRequest, body))).toEqual(body);
+    });
 
-        expect(command.id).toBe("1");
-        expect(command.password).toBeNull();
+    it.each([
+        [undefined, null],
+        [null, null],
+        ["NewSecret1", "NewSecret1"]
+    ])("should map the update password %j to %j", (password, expected) => {
+        const request = plainToInstance(UpdateUserRestRequest, {name: "Ana Torres", email: "ana@example.com", password, role: "MEMBER", status: "ACTIVE"});
+
+        const command = UserRestMapper.toUpdateCommand("user-1", request);
+
+        expect(command.id).toBe("user-1");
+        expect(command.password).toBe(expected);
+    });
+
+    it("should map the id, the delete command and the login", () => {
+        expect(UserRestMapper.toGetByIdQuery("user-1")).toEqual({id: "user-1"});
+        expect(UserRestMapper.toDeleteCommand("user-1")).toEqual({id: "user-1"});
+        expect(UserRestMapper.toLoginCommand(plainToInstance(LoginRestRequest, {email: "ana@example.com", password: "Secret123"})))
+            .toEqual({email: "ana@example.com", password: "Secret123"});
     });
 });
