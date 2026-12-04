@@ -1,14 +1,14 @@
 import {UserModel} from "../model/user.model";
 import {DomainEvent} from "./domain.event";
 
-export class UserUpdatedEvent extends DomainEvent {
+export class UserUpdatedDomainEvent extends DomainEvent {
 
     private static readonly EVENT_NAME = "user.updated";
 
     private readonly user: UserModel;
 
     public constructor(user: UserModel) {
-        super(UserUpdatedEvent.EVENT_NAME);
+        super(UserUpdatedDomainEvent.EVENT_NAME);
         this.user = user;
     }
 
