@@ -1,4 +1,5 @@
 import {Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Put} from "@nestjs/common";
+import {ApiTags} from "@nestjs/swagger";
 import {CreateUserUseCase} from "../../../../../application/port/in/create-user.use-case";
 import {UpdateUserUseCase} from "../../../../../application/port/in/update-user.use-case";
 import {DeleteUserUseCase} from "../../../../../application/port/in/delete-user.use-case";
@@ -11,7 +12,9 @@ import {UserRestMapper} from "../mapper/user-rest.mapper";
 import {Public} from "../../../../security/decorator/public.decorator";
 import {Roles} from "../../../../security/decorator/roles.decorator";
 import {UserRole} from "../../../../../domain/enum/user-role.enum";
+import {UserControllerDocs} from "./docs/user-controller.docs";
 
+@ApiTags(UserControllerDocs.TAG)
 @Controller("api/v1/users")
 export class UserController {
 
@@ -23,6 +26,7 @@ export class UserController {
         private readonly getAllUsersUseCase: GetAllUsersUseCase
     ) {}
 
+    @UserControllerDocs.create()
     @Public()
     @Post()
     @HttpCode(HttpStatus.CREATED)
@@ -32,6 +36,7 @@ export class UserController {
         return UserRestMapper.toResponse(user);
     }
 
+    @UserControllerDocs.getAll()
     @Roles(UserRole.ADMIN, UserRole.REVIEWER)
     @Get()
     public async getAll(): Promise<UserRestResponse[]> {
@@ -39,6 +44,7 @@ export class UserController {
         return UserRestMapper.toResponseList(users);
     }
 
+    @UserControllerDocs.getById()
     @Roles(UserRole.ADMIN, UserRole.REVIEWER)
     @Get(":id")
     public async getById(@Param("id") id: string): Promise<UserRestResponse> {
@@ -47,6 +53,7 @@ export class UserController {
         return UserRestMapper.toResponse(user);
     }
 
+    @UserControllerDocs.update()
     @Roles(UserRole.ADMIN)
     @Put(":id")
     public async update(@Param("id") id: string, @Body() request: UpdateUserRestRequest): Promise<UserRestResponse> {
@@ -55,6 +62,7 @@ export class UserController {
         return UserRestMapper.toResponse(user);
     }
 
+    @UserControllerDocs.delete()
     @Roles(UserRole.ADMIN)
     @Delete(":id")
     @HttpCode(HttpStatus.NO_CONTENT)
