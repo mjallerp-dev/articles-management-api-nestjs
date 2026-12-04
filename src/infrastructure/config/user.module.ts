@@ -23,9 +23,11 @@ import {LoginService} from "../../application/service/login.service";
 import {EmailNotificationService} from "../../application/service/email-notification.service";
 import {UserPostgreSqlRepository} from "../adapter/persistence/repository/user-postgresql.repository";
 import {BcryptPasswordHasherAdapter} from "../adapter/security/bcrypt-password-hasher.adapter";
+import {UserController} from "../entrypoint/rest/v1/controller/user.controller";
 
 @Module({
     imports: [DatabaseModule, EmailModule],
+    controllers: [UserController],
     providers: [
         UserPostgreSqlRepository,
         {provide: SaveUserPort, useExisting: UserPostgreSqlRepository},
