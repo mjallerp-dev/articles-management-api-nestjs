@@ -5,6 +5,8 @@ import {DomainException} from "../../../../../domain/exception/domain.exception"
 import {UserNotFoundException} from "../../../../../domain/exception/user-not-found.exception";
 import {UserAlreadyExistsException} from "../../../../../domain/exception/user-already-exists.exception";
 import {InvalidCredentialsException} from "../../../../../domain/exception/invalid-credentials.exception";
+import {ArticleNotFoundException} from "../../../../../domain/exception/article-not-found.exception";
+import {ArticleAlreadyExistsException} from "../../../../../domain/exception/article-already-exists.exception";
 import {PersistenceException} from "../../../../adapter/persistence/exception/persistence.exception";
 
 @Catch()
@@ -24,10 +26,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     private static toApiError(exception: unknown): ApiErrorResponse {
-        if (exception instanceof UserNotFoundException) {
+        if (exception instanceof UserNotFoundException || exception instanceof ArticleNotFoundException) {
             return new ApiErrorResponse(HttpStatus.NOT_FOUND, exception.message);
         }
-        if (exception instanceof UserAlreadyExistsException) {
+        if (exception instanceof UserAlreadyExistsException || exception instanceof ArticleAlreadyExistsException) {
             return new ApiErrorResponse(HttpStatus.CONFLICT, exception.message);
         }
         if (exception instanceof InvalidCredentialsException) {
