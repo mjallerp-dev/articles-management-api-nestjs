@@ -8,6 +8,9 @@ import {CreateUserRestRequest} from "../dto/request/create-user-rest.request";
 import {UpdateUserRestRequest} from "../dto/request/update-user-rest.request";
 import {UserRestResponse} from "../dto/response/user-rest.response";
 import {UserRestMapper} from "../mapper/user-rest.mapper";
+import {Public} from "../../../../security/decorator/public.decorator";
+import {Roles} from "../../../../security/decorator/roles.decorator";
+import {UserRole} from "../../../../../domain/enum/user-role.enum";
 
 @Controller("api/v1/users")
 export class UserController {
@@ -20,6 +23,7 @@ export class UserController {
         private readonly getAllUsersUseCase: GetAllUsersUseCase
     ) {}
 
+    @Public()
     @Post()
     @HttpCode(HttpStatus.CREATED)
     public async create(@Body() request: CreateUserRestRequest): Promise<UserRestResponse> {
@@ -28,12 +32,14 @@ export class UserController {
         return UserRestMapper.toResponse(user);
     }
 
+    @Roles(UserRole.ADMIN, UserRole.REVIEWER)
     @Get()
     public async getAll(): Promise<UserRestResponse[]> {
         const users = await this.getAllUsersUseCase.execute();
         return UserRestMapper.toResponseList(users);
     }
 
+    @Roles(UserRole.ADMIN, UserRole.REVIEWER)
     @Get(":id")
     public async getById(@Param("id") id: string): Promise<UserRestResponse> {
         const query = UserRestMapper.toGetByIdQuery(id);
@@ -41,6 +47,7 @@ export class UserController {
         return UserRestMapper.toResponse(user);
     }
 
+    @Roles(UserRole.ADMIN)
     @Put(":id")
     public async update(@Param("id") id: string, @Body() request: UpdateUserRestRequest): Promise<UserRestResponse> {
         const command = UserRestMapper.toUpdateCommand(id, request);
@@ -48,6 +55,7 @@ export class UserController {
         return UserRestMapper.toResponse(user);
     }
 
+    @Roles(UserRole.ADMIN)
     @Delete(":id")
     @HttpCode(HttpStatus.NO_CONTENT)
     public async delete(@Param("id") id: string): Promise<void> {

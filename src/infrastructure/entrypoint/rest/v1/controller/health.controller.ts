@@ -2,12 +2,14 @@ import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {Controller, Get} from "@nestjs/common";
 import {HealthRestResponse} from "../dto/response/health-rest.response";
+import {Public} from "../../../../security/decorator/public.decorator";
 
 interface PackageInfo {
     name: string;
     version: string;
 }
 
+@Public()
 @Controller("health")
 export class HealthController {
 
